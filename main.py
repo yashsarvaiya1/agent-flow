@@ -3,6 +3,7 @@
 from contextlib import asynccontextmanager
 from fastapi import FastAPI, HTTPException
 from app.core.db import get_pool
+from app.agents.basic_chatbot.agent import router as chatbot_router
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
@@ -10,11 +11,8 @@ async def lifespan(app: FastAPI):
     yield
     await app.state.db_pool.close()
 
-app = FastAPI(
-    title="LangGraph Agents API",
-    version="1.0.0",
-    lifespan=lifespan
-)
+app = FastAPI(title="LangGraph Agents API", version="1.0.0", lifespan=lifespan)
+app.include_router(chatbot_router, prefix="/basic-chatbot", tags=["Basic Chatbot"])
 
 @app.get("/health")
 async def health_check():

@@ -6,25 +6,29 @@ from dotenv import load_dotenv
 
 load_dotenv()
 
-DB_HOST = os.getenv("DB_HOST")
-DB_PORT = os.getenv("DB_PORT", "5432")
-DB_USER = os.getenv("POSTGRES_USER")
+# Core settings
+DB_HOST     = os.getenv("DB_HOST")
+DB_PORT     = os.getenv("DB_PORT", "5432")
+DB_USER     = os.getenv("POSTGRES_USER")
 DB_PASSWORD = os.getenv("POSTGRES_PASSWORD")
-TARGET_DB = os.getenv("POSTGRES_DB")
+TARGET_DB   = os.getenv("POSTGRES_DB")
 
-ADMIN_DSN = (
+# Allow override of full DSN via env
+TARGET_DSN = os.getenv(
+    "TARGET_DSN",
+    f"postgresql://{DB_USER}:{DB_PASSWORD}@{DB_HOST}:{DB_PORT}/{TARGET_DB}?sslmode=disable"
+)
+ADMIN_DSN = os.getenv(
+    "ADMIN_DSN",
     f"postgresql://{DB_USER}:{DB_PASSWORD}@{DB_HOST}:{DB_PORT}/postgres?sslmode=disable"
 )
-TARGET_DSN = f"postgresql://{DB_USER}:{DB_PASSWORD}@{DB_HOST}:{DB_PORT}/{TARGET_DB}?sslmode=disable"
-
 
 async def get_pool():
-    # Ensure target DB exists without recreating if present
+    # Ensure target DB exists
     conn = await asyncpg.connect(ADMIN_DSN)
     try:
         await conn.execute(f"CREATE DATABASE {TARGET_DB}")
     except asyncpg.DuplicateDatabaseError:
-        # Database already exists; ignore
         pass
     finally:
         await conn.close()
