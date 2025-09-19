@@ -1,0 +1,9 @@
+fastapi[standard]
+python-dotenv
+
+--pre
+langgraph
+
+langchain[google-genai]
+langchain-tavily
+asyncpg
